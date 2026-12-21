@@ -1,4 +1,18 @@
-# Build output / CMake
+# .gitignore（GitPush 自动生成，按需增删）
+
+# 通用
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+logs/
+*.swp
+
+# 已有
 build/
 dist/
 out/
@@ -9,12 +23,3 @@ cmake-build-*/
 *.VC.VC.opendb
 .vs/
 CMakeUserPresets.json
-
-# OS / editor noise
-.DS_Store
-Thumbs.db
-*.log
-*.tmp
-*.swp
-.idea/
-.vscode/
