@@ -91,6 +91,24 @@ ctest --preset release
 # audio files present: 13
 ```
 
+## 打包 Windows 便携版
+
+便携版包含 `JiMiFightCpp.exe`、5 个 Release 运行 DLL（SFML/OpenAL）、`assets/`、便携说明与许可文件，
+无需安装 Visual Studio / SFML / Python 即可在 Windows x64 直接运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\package.ps1
+# 若 cmake 不在 PATH，可显式指定：
+# powershell -ExecutionPolicy Bypass -File .\package.ps1 -Cmake "<cmake.exe 的路径>"
+
+# 产物：
+# dist\JiMiFightCpp-v0.8.3-win64-portable\JiMiFightCpp.exe
+# dist\JiMiFightCpp-v0.8.3-win64-portable.zip
+```
+
+`dist/` 为构建产物目录，已加入 `.gitignore`；发布时可将 zip 作为 GitHub Release 附件上传。
+将解压后的文件夹整体移动即可运行，素材在 exe 同目录的 `assets/` 中。
+
 素材查找顺序：`JIMIFIGHT_ASSETS_DIR` 环境变量 → 当前目录/可执行文件所在目录向上查找 `assets/`。
 构建后 `build/bin/Release/assets/` 已自动生成；发布时把 `JiMiFightCpp.exe`、DLLs 与 `assets/` 放在同一目录即可独立运行。
 

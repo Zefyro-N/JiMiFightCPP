@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Zefyro-N
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.20)
-project(JiMiFightCpp LANGUAGES CXX)
+project(JiMiFightCpp VERSION 0.8.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
