@@ -1,0 +1,19 @@
+# Build output / CMake
+build/
+out/
+cmake-build-*/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+.vs/
+CMakeUserPresets.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+.idea/
+.vscode/
