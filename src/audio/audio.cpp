@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "audio.hpp"
+#include "jimifight/audio/audio.hpp"
 
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <vector>
 
-#include "assets.hpp"
-#include "core/events.hpp"
+#include "jimifight/assets.hpp"
+#include "jimifight/core/events.hpp"
 
 namespace jimi {
 
@@ -117,14 +117,16 @@ void AudioManager::scanBgm() {
 
 std::vector<std::string> AudioManager::availableNames() const {
     std::vector<std::string> names;
-    for (const auto& [k, v] : sounds_) names.push_back(k);
+    for (const auto& [k, v] : sounds_)
+        names.push_back(k);
     std::sort(names.begin(), names.end());
     return names;
 }
 
 std::vector<std::string> AudioManager::bgmAvailableNames() const {
     std::vector<std::string> names;
-    for (const auto& [k, v] : bgmPaths_) names.push_back(k);
+    for (const auto& [k, v] : bgmPaths_)
+        names.push_back(k);
     std::sort(names.begin(), names.end());
     return names;
 }
@@ -144,7 +146,8 @@ bool AudioManager::setBgm(const std::string& name, int fadeMs) {
     (void)fadeMs;
     if (!enabled_) return false;
     std::set<std::string> avail;
-    for (const auto& [k, v] : bgmPaths_) avail.insert(k);
+    for (const auto& [k, v] : bgmPaths_)
+        avail.insert(k);
     std::string target = resolveBgmName(name, avail);
     if (target == bgmName_) return !target.empty();
     if (target.empty()) {

@@ -10,7 +10,7 @@
 
 #include <SFML/Audio.hpp>
 
-#include "core/events.hpp"
+#include "jimifight/core/events.hpp"
 
 namespace jimi {
 
@@ -29,8 +29,7 @@ std::string eventSoundName(const GameEvent& ev);
 // 音频管理：SFX 订阅 match.events；BGM 按场景循环切换（缺失/无声卡静默）
 class AudioManager {
 public:
-    AudioManager(bool enabled = true, double volume = DEFAULT_VOLUME,
-                 double bgmVolume = DEFAULT_BGM_VOLUME);
+    AudioManager(bool enabled = true, double volume = DEFAULT_VOLUME, double bgmVolume = DEFAULT_BGM_VOLUME);
     ~AudioManager();
 
     bool play(const std::string& name);

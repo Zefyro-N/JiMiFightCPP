@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "flow.hpp"
+#include "jimifight/flow.hpp"
 
-#include "content.hpp"
-#include "views/renderer.hpp"
+#include "jimifight/content.hpp"
+#include "jimifight/views/renderer.hpp"
 
 namespace jimi {
 
-std::unique_ptr<Scene> TitleScene::update(const FrameInput& inp1, const FrameInput& inp2,
-                                          bool confirm) {
+std::unique_ptr<Scene> TitleScene::update(const FrameInput& inp1, const FrameInput& inp2, bool confirm) {
     if (confirm || inp1.isPressed(Action::ATTACK) || inp2.isPressed(Action::ATTACK)) {
         return std::make_unique<SelectScene>();
     }
@@ -19,8 +18,7 @@ void TitleScene::draw(Renderer& renderer, sf::RenderTarget& target, int frame, b
     renderer.drawTitle(target, frame);
 }
 
-std::unique_ptr<Scene> SelectScene::update(const FrameInput& inp1, const FrameInput& inp2,
-                                           bool confirm) {
+std::unique_ptr<Scene> SelectScene::update(const FrameInput& inp1, const FrameInput& inp2, bool confirm) {
     if (confirm) confirmed_[1] = confirmed_[2] = true;
     if (inp1.isPressed(Action::ATTACK)) confirmed_[1] = true;
     if (inp2.isPressed(Action::ATTACK)) confirmed_[2] = true;
@@ -34,8 +32,7 @@ void SelectScene::draw(Renderer& renderer, sf::RenderTarget& target, int frame, 
     renderer.drawSelect(target, confirmed_, frame);
 }
 
-std::unique_ptr<Scene> BattleScene::update(const FrameInput& inp1, const FrameInput& inp2,
-                                           bool) {
+std::unique_ptr<Scene> BattleScene::update(const FrameInput& inp1, const FrameInput& inp2, bool) {
     match->step(inp1, inp2);
     if (match->phase == "over") {
         return std::make_unique<ResultScene>(match);
@@ -43,16 +40,14 @@ std::unique_ptr<Scene> BattleScene::update(const FrameInput& inp1, const FrameIn
     return nullptr;
 }
 
-void BattleScene::draw(Renderer& renderer, sf::RenderTarget& target, int frame,
-                       bool showHitboxes, bool focused) {
+void BattleScene::draw(Renderer& renderer, sf::RenderTarget& target, int frame, bool showHitboxes,
+                       bool focused) {
     renderer.drawBattle(target, *match, showHitboxes, focused);
 }
 
-std::unique_ptr<Scene> ResultScene::update(const FrameInput& inp1, const FrameInput& inp2,
-                                           bool confirm) {
+std::unique_ptr<Scene> ResultScene::update(const FrameInput& inp1, const FrameInput& inp2, bool confirm) {
     frames += 1;
-    if (frames > 20 &&
-        (confirm || inp1.isPressed(Action::ATTACK) || inp2.isPressed(Action::ATTACK))) {
+    if (frames > 20 && (confirm || inp1.isPressed(Action::ATTACK) || inp2.isPressed(Action::ATTACK))) {
         return std::make_unique<BattleScene>(newMatch());
     }
     return nullptr;

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "sprite_fighter.hpp"
+#include "jimifight/views/sprite_fighter.hpp"
 
 #include <algorithm>
 #include <filesystem>
 #include <stdexcept>
 
-#include "../animations.hpp"
-#include "../assets.hpp"
-#include "../core/fighter.hpp"
+#include "jimifight/animations.hpp"
+#include "jimifight/assets.hpp"
+#include "jimifight/core/fighter.hpp"
 
 namespace jimi {
 

@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "match.hpp"
+#include "jimifight/core/match.hpp"
 
 #include <algorithm>
 #include <cmath>
 
-#include "skills.hpp"
-#include "states.hpp"
+#include "jimifight/core/skills.hpp"
+#include "jimifight/core/states.hpp"
 
 namespace jimi {
 
@@ -22,8 +22,8 @@ const Fighter& Match::other(const Fighter& f) const {
     return &f == &p1 ? p2 : p1;
 }
 
-void Match::spawnEffect(const std::string& kind, double x, double y, int duration,
-                        double radius, const std::string& style, const std::string& text) {
+void Match::spawnEffect(const std::string& kind, double x, double y, int duration, double radius,
+                        const std::string& style, const std::string& text) {
     Effect e;
     e.kind = kind;
     e.x = x;
@@ -137,14 +137,13 @@ void Match::resolveMelee() {
         if (!box) continue;
         if (!box->collides(p.defender.rect)) continue;
         p.attacker.hitLanded = true;
-        p.attacker.activeSkill->onHit(p.attacker, p.defender, *this,
-                                      box->centerX(), box->centerY());
+        p.attacker.activeSkill->onHit(p.attacker, p.defender, *this, box->centerX(), box->centerY());
     }
 }
 
-void Match::dealHit(Fighter& attacker, Fighter& defender, int damage, double knockback,
-                    int hitstun, int direction, int guardDrain,
-                    double originX, double originY, const std::string& skill, bool hasOrigin) {
+void Match::dealHit(Fighter& attacker, Fighter& defender, int damage, double knockback, int hitstun,
+                    int direction, int guardDrain, double originX, double originY, const std::string& skill,
+                    bool hasOrigin) {
     double cx = hasOrigin ? originX : defender.rect.centerX();
     double cy = hasOrigin ? originY : defender.rect.centerY();
 
@@ -153,14 +152,13 @@ void Match::dealHit(Fighter& attacker, Fighter& defender, int damage, double kno
         int taken = std::max(1, static_cast<int>(std::llround(damage * config::GUARD_DAMAGE_TAKEN)));
         defender.takeBlocked(taken, *this);
         if (guardDrain) defender.energy = std::max(0.0, defender.energy - guardDrain);
-        if (defender.hp > 0 && defender.energy <= 0.0 &&
-            defender.stateName() == "neutral" && defender.blocking) {
+        if (defender.hp > 0 && defender.energy <= 0.0 && defender.stateName() == "neutral" &&
+            defender.blocking) {
             defender.breakGuard(*this);
         }
         spawnEffect("block", cx, cy, 10, 34.0, attacker.styleId);
         triggerShake(4, 2.0);
-        emit(std::make_shared<HitLanded>(attacker.side, defender.side, taken, true, cx, cy,
-                                         skill, 0));
+        emit(std::make_shared<HitLanded>(attacker.side, defender.side, taken, true, cx, cy, skill, 0));
         stats.add(attacker.side, "hits");
         stats.add(attacker.side, "damage", taken);
         return;
@@ -173,8 +171,8 @@ void Match::dealHit(Fighter& attacker, Fighter& defender, int damage, double kno
     if (n <= 1) {
         appliedStun = hitstun;
     } else {
-        double decay = n > config::COMBO_PROTECT_HITS ? config::COMBO_PROTECT_DECAY
-                                                      : config::COMBO_HITSTUN_DECAY;
+        double decay =
+            n > config::COMBO_PROTECT_HITS ? config::COMBO_PROTECT_DECAY : config::COMBO_HITSTUN_DECAY;
         appliedStun = std::max(config::COMBO_HITSTUN_FLOOR,
                                static_cast<int>(std::llround(hitstun * std::pow(decay, n - 1))));
     }
@@ -193,8 +191,7 @@ void Match::dealHit(Fighter& attacker, Fighter& defender, int damage, double kno
         triggerShake(8, 5.0);
     }
 
-    emit(std::make_shared<HitLanded>(attacker.side, defender.side, damage, false, cx, cy,
-                                     skill, n));
+    emit(std::make_shared<HitLanded>(attacker.side, defender.side, damage, false, cx, cy, skill, n));
     stats.add(attacker.side, "hits");
     stats.add(attacker.side, "damage", damage);
     if (n > stats.get(attacker.side, "best_combo")) {
@@ -219,10 +216,11 @@ void Match::separate() {
 }
 
 void Match::updateEffects() {
-    for (auto& e : effects) e.timer -= 1;
-    effects.erase(std::remove_if(effects.begin(), effects.end(),
-                                 [](const Effect& e) { return e.timer <= 0; }),
-                  effects.end());
+    for (auto& e : effects)
+        e.timer -= 1;
+    effects.erase(
+        std::remove_if(effects.begin(), effects.end(), [](const Effect& e) { return e.timer <= 0; }),
+        effects.end());
 }
 
 void Match::updateShake() {
@@ -234,15 +232,21 @@ void Match::checkBattleEnd() {
     bool p1Dead = p1.hp <= 0;
     bool p2Dead = p2.hp <= 0;
     if (p1Dead || p2Dead) {
-        if (p1Dead && p2Dead) finish("draw", "ko");
-        else if (p2Dead) finish("p1", "ko");
-        else finish("p2", "ko");
+        if (p1Dead && p2Dead)
+            finish("draw", "ko");
+        else if (p2Dead)
+            finish("p1", "ko");
+        else
+            finish("p2", "ko");
         return;
     }
     if (timeLeft <= 0) {
-        if (p1.hp > p2.hp) finish("p1", "time_up");
-        else if (p2.hp > p1.hp) finish("p2", "time_up");
-        else finish("draw", "time_up");
+        if (p1.hp > p2.hp)
+            finish("p1", "time_up");
+        else if (p2.hp > p1.hp)
+            finish("p2", "time_up");
+        else
+            finish("draw", "time_up");
     }
 }
 
@@ -252,9 +256,12 @@ void Match::finish(const std::string& res, const std::string& reason) {
     result = res;
     resultReason = reason;
     if (reason == "ko" || reason == "duel_ko") {
-        if (res == "p1") emit(std::make_shared<KoOccurred>(1, 2));
-        else if (res == "p2") emit(std::make_shared<KoOccurred>(2, 1));
-        else emit(std::make_shared<KoOccurred>(0, 0));
+        if (res == "p1")
+            emit(std::make_shared<KoOccurred>(1, 2));
+        else if (res == "p2")
+            emit(std::make_shared<KoOccurred>(2, 1));
+        else
+            emit(std::make_shared<KoOccurred>(0, 0));
     }
     emit(std::make_shared<MatchEnded>(res, reason));
 }
@@ -321,9 +328,8 @@ void Match::stepFinalDuel(const FrameInput& inp1, const FrameInput& inp2) {
             spawnEffect("dust", who.rect.centerX(), config::FLOOR_Y - 6, 14, 30.0);
         }
         if (elapsed % 11 == 0) {
-            spawnEffect("speedline", config::SCREEN_W / 2,
-                        config::FLOOR_Y - 108 - (elapsed % 4) * 12, 10, 76.0,
-                        ((elapsed / 11) % 2 == 0) ? "p1" : "p2");
+            spawnEffect("speedline", config::SCREEN_W / 2, config::FLOOR_Y - 108 - (elapsed % 4) * 12, 10,
+                        76.0, ((elapsed / 11) % 2 == 0) ? "p1" : "p2");
         }
         struct TapPair {
             Fighter& attacker;
@@ -351,9 +357,12 @@ void Match::stepFinalDuel(const FrameInput& inp1, const FrameInput& inp2) {
         bool p2Dead = p2.hp <= 0;
         if (p1Dead || p2Dead) {
             std::string outcome;
-            if (p1Dead && p2Dead) outcome = "draw";
-            else if (p2Dead) outcome = "p1";
-            else outcome = "p2";
+            if (p1Dead && p2Dead)
+                outcome = "draw";
+            else if (p2Dead)
+                outcome = "p1";
+            else
+                outcome = "p2";
             enterDuelFinish(outcome, "duel_ko");
         } else if (d.timer <= 0) {
             enterDuelFinish(duelTimeResult(), "duel_time");

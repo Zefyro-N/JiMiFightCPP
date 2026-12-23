@@ -7,10 +7,10 @@
 #include <string>
 #include <unordered_map>
 
-#include "../config.hpp"
-#include "actions.hpp"
-#include "geometry.hpp"
-#include "input.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/core/actions.hpp"
+#include "jimifight/core/geometry.hpp"
+#include "jimifight/core/input.hpp"
 
 namespace jimi {
 
@@ -88,9 +88,9 @@ public:
     bool blocking = false;
     bool blockStarted = false;
 
-    int flash = 0;       // 受击闪白帧数（视图）
-    int blockFlash = 0;  // 格挡成功闪白帧数（视图）
-    int puffed = 0;      // 炸毛表现计时（仅视觉）
+    int flash = 0;      // 受击闪白帧数（视图）
+    int blockFlash = 0; // 格挡成功闪白帧数（视图）
+    int puffed = 0;     // 炸毛表现计时（仅视觉）
 
     int hitstun = 0;
     std::shared_ptr<Skill> activeSkill;

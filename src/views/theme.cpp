@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "theme.hpp"
+#include "jimifight/views/theme.hpp"
 
 namespace jimi {
 

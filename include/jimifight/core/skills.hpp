@@ -5,7 +5,7 @@
 #include <optional>
 #include <string>
 
-#include "geometry.hpp"
+#include "jimifight/core/geometry.hpp"
 
 namespace jimi {
 
@@ -51,8 +51,7 @@ public:
     virtual void onStart(Fighter& owner, Match& match);
     virtual void onFrame(Fighter& owner, Match& match, int frame);
     virtual std::optional<IntRect> activeBox(const Fighter& owner) const;
-    virtual void onHit(Fighter& attacker, Fighter& defender, Match& match,
-                       double originX, double originY);
+    virtual void onHit(Fighter& attacker, Fighter& defender, Match& match, double originX, double originY);
 
 private:
     MoveData data_;

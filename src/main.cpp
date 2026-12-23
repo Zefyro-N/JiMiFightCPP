@@ -8,13 +8,13 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window/Keyboard.hpp>
 
-#include "assets.hpp"
-#include "audio.hpp"
-#include "config.hpp"
-#include "content.hpp"
-#include "flow.hpp"
-#include "views/renderer.hpp"
-#include "winutil.hpp"
+#include "jimifight/assets.hpp"
+#include "jimifight/audio/audio.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/content.hpp"
+#include "jimifight/flow.hpp"
+#include "jimifight/platform/winutil.hpp"
+#include "jimifight/views/renderer.hpp"
 
 namespace {
 
@@ -25,9 +25,10 @@ sf::String toSf(const std::string& s) {
 void printAssetReport() {
     auto missing = jimi::missingRequiredAssets();
     auto audio = jimi::audioFilesPresent();
-    std::cout << "required images: " << jimi::requiredFiles().size()
-              << ", missing: " << missing.size() << "\n";
-    for (const auto& m : missing) std::cout << "  [MISSING] " << m << "\n";
+    std::cout << "required images: " << jimi::requiredFiles().size() << ", missing: " << missing.size()
+              << "\n";
+    for (const auto& m : missing)
+        std::cout << "  [MISSING] " << m << "\n";
     std::cout << "audio files present: " << audio.size() << "\n";
 }
 
@@ -42,8 +43,7 @@ int main(int argc, char** argv) {
 
     jimi::enableDpiAwareness();
     sf::RenderWindow window(sf::VideoMode(jimi::config::SCREEN_W, jimi::config::SCREEN_H),
-                            toSf(jimi::config::TITLE),
-                            sf::Style::Titlebar | sf::Style::Close);
+                            toSf(jimi::config::TITLE), sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(jimi::config::FPS);
     window.setKeyRepeatEnabled(false);
     {
@@ -88,8 +88,10 @@ int main(int argc, char** argv) {
                 if (code < 0) continue;
                 pressedKeys.insert(code);
                 heldKeys.insert(code);
-                if (code == static_cast<int>(sf::Keyboard::Escape)) running = false;
-                else if (code == static_cast<int>(sf::Keyboard::F1)) showHitboxes = !showHitboxes;
+                if (code == static_cast<int>(sf::Keyboard::Escape))
+                    running = false;
+                else if (code == static_cast<int>(sf::Keyboard::F1))
+                    showHitboxes = !showHitboxes;
             } else if (event.type == sf::Event::KeyReleased) {
                 int code = static_cast<int>(event.key.code);
                 if (code < 0) continue;

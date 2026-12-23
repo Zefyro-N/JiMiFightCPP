@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "states.hpp"
+#include "jimifight/core/states.hpp"
 
 #include <algorithm>
 #include <memory>
 
-#include "../config.hpp"
-#include "events.hpp"
-#include "fighter.hpp"
-#include "match.hpp"
-#include "skills.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/core/events.hpp"
+#include "jimifight/core/fighter.hpp"
+#include "jimifight/core/match.hpp"
+#include "jimifight/core/skills.hpp"
 
 namespace jimi {
 
@@ -108,10 +108,8 @@ void AttackState::update(Fighter& f, const FrameInput&, Match& match) {
     // 命中取消窗口：后摇最后 HIT_CANCEL_FRAMES 帧内可用缓冲的下一击/闪避取消收招
     const std::string& b = f.inputBuffer;
     bool cancelableCmd = !b.empty() && b != "feint";
-    if (f.hitLanded &&
-        f.skillFrame >= f.activeTotal - config::HIT_CANCEL_FRAMES &&
-        f.skillFrame < f.activeTotal &&
-        cancelableCmd) {
+    if (f.hitLanded && f.skillFrame >= f.activeTotal - config::HIT_CANCEL_FRAMES &&
+        f.skillFrame < f.activeTotal && cancelableCmd) {
         std::string cmd = f.inputBuffer;
         f.inputBuffer.clear();
         f.bufferTtl = 0;
@@ -158,7 +156,9 @@ void FeintState::update(Fighter& f, const FrameInput& inp, Match& match) {
 }
 
 // ── 闪避 ──────────────────────────────────────────────
-static double dodgeDirection(const Fighter& f) { return f.dodgeForward ? 1.0 : -1.0; }
+static double dodgeDirection(const Fighter& f) {
+    return f.dodgeForward ? 1.0 : -1.0;
+}
 
 void DodgeState::enter(Fighter& f, Match& match) {
     f.vx = f.facing * config::DODGE_SPEED * dodgeDirection(f);
@@ -219,7 +219,9 @@ void BreakState::update(Fighter& f, const FrameInput&, Match& match) {
 }
 
 // ── 哈气 ──────────────────────────────────────────────
-void HissState::enter(Fighter& f, Match&) { f.vx = 0.0; }
+void HissState::enter(Fighter& f, Match&) {
+    f.vx = 0.0;
+}
 
 void HissState::update(Fighter& f, const FrameInput&, Match& match) {
     f.vx = 0.0;
@@ -249,26 +251,63 @@ void GumState::update(Fighter& f, const FrameInput&, Match& match) {
 }
 
 // ── 倒地 / 最终决斗 ────────────────────────────────────
-void KoState::update(Fighter& f, const FrameInput&, Match&) { f.vx *= 0.9; }
+void KoState::update(Fighter& f, const FrameInput&, Match&) {
+    f.vx *= 0.9;
+}
 
 void DuelState::enter(Fighter& f, Match&) {
     f.vx = 0.0;
     f.blocking = false;
 }
 
-void DuelState::update(Fighter& f, const FrameInput&, Match&) { f.vx = 0.0; }
+void DuelState::update(Fighter& f, const FrameInput&, Match&) {
+    f.vx = 0.0;
+}
 
 // 无状态单例
-State* neutralState() { static NeutralState s; return &s; }
-State* attackState() { static AttackState s; return &s; }
-State* feintState() { static FeintState s; return &s; }
-State* dodgeState() { static DodgeState s; return &s; }
-State* hitstunState() { static HitstunState s; return &s; }
-State* escapeState() { static EscapeState s; return &s; }
-State* breakState() { static BreakState s; return &s; }
-State* hissState() { static HissState s; return &s; }
-State* gumState() { static GumState s; return &s; }
-State* koState() { static KoState s; return &s; }
-State* duelState() { static DuelState s; return &s; }
+State* neutralState() {
+    static NeutralState s;
+    return &s;
+}
+State* attackState() {
+    static AttackState s;
+    return &s;
+}
+State* feintState() {
+    static FeintState s;
+    return &s;
+}
+State* dodgeState() {
+    static DodgeState s;
+    return &s;
+}
+State* hitstunState() {
+    static HitstunState s;
+    return &s;
+}
+State* escapeState() {
+    static EscapeState s;
+    return &s;
+}
+State* breakState() {
+    static BreakState s;
+    return &s;
+}
+State* hissState() {
+    static HissState s;
+    return &s;
+}
+State* gumState() {
+    static GumState s;
+    return &s;
+}
+State* koState() {
+    static KoState s;
+    return &s;
+}
+State* duelState() {
+    static DuelState s;
+    return &s;
+}
 
 } // namespace jimi

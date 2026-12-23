@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "core/fighter.hpp"
-#include "core/match.hpp"
+#include "jimifight/core/fighter.hpp"
+#include "jimifight/core/match.hpp"
 
 namespace jimi {
 

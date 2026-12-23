@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "winutil.hpp"
+#include "jimifight/platform/winutil.hpp"
 
 #ifdef _WIN32
 #include <cstdio>
@@ -23,8 +23,7 @@ void enableDpiAwareness() {
     if (user32) {
         auto fn = reinterpret_cast<Fn>(GetProcAddress(user32, "SetProcessDpiAwarenessContext"));
         if (fn && fn(reinterpret_cast<HANDLE>(static_cast<intptr_t>(-4)))) return; // PER_MONITOR_AWARE_V2
-        auto oldFn = reinterpret_cast<BOOL(WINAPI*)()>(
-            GetProcAddress(user32, "SetProcessDPIAware"));
+        auto oldFn = reinterpret_cast<BOOL(WINAPI*)()>(GetProcAddress(user32, "SetProcessDPIAware"));
         if (oldFn) oldFn();
     }
 #endif

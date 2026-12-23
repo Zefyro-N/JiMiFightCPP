@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "content.hpp"
+#include "jimifight/content.hpp"
 
 #include <SFML/Window/Keyboard.hpp>
 
-#include "core/actions.hpp"
-#include "core/input.hpp"
-#include "core/skills.hpp"
+#include "jimifight/core/actions.hpp"
+#include "jimifight/core/input.hpp"
+#include "jimifight/core/skills.hpp"
 
 namespace jimi {
 
@@ -14,30 +14,49 @@ using Key = sf::Keyboard::Key;
 
 static std::string keyName(Key key) {
     switch (key) {
-        case Key::A: return "A";
-        case Key::D: return "D";
-        case Key::J: return "J";
-        case Key::K: return "K";
-        case Key::S: return "S";
-        case Key::W: return "W";
-        case Key::L: return "L";
-        case Key::U: return "U";
-        case Key::I: return "I";
-        case Key::Left: return "←";
-        case Key::Right: return "→";
-        case Key::Up: return "↑";
-        case Key::Down: return "↓";
-        case Key::Numpad1:
-        case Key::Num1: return "小1";
-        case Key::Numpad2:
-        case Key::Num2: return "小2";
-        case Key::Numpad3:
-        case Key::Num3: return "小3";
-        case Key::Numpad4:
-        case Key::Num4: return "小4";
-        case Key::Numpad5:
-        case Key::Num5: return "小5";
-        default: return "?";
+    case Key::A:
+        return "A";
+    case Key::D:
+        return "D";
+    case Key::J:
+        return "J";
+    case Key::K:
+        return "K";
+    case Key::S:
+        return "S";
+    case Key::W:
+        return "W";
+    case Key::L:
+        return "L";
+    case Key::U:
+        return "U";
+    case Key::I:
+        return "I";
+    case Key::Left:
+        return "←";
+    case Key::Right:
+        return "→";
+    case Key::Up:
+        return "↑";
+    case Key::Down:
+        return "↓";
+    case Key::Numpad1:
+    case Key::Num1:
+        return "小1";
+    case Key::Numpad2:
+    case Key::Num2:
+        return "小2";
+    case Key::Numpad3:
+    case Key::Num3:
+        return "小3";
+    case Key::Numpad4:
+    case Key::Num4:
+        return "小4";
+    case Key::Numpad5:
+    case Key::Num5:
+        return "小5";
+    default:
+        return "?";
     }
 }
 
@@ -159,10 +178,9 @@ PlayerHints buildPlayerHints(const ControlScheme& scheme) {
     PlayerHints hints;
     hints.lines = {
         scheme.name + "  " + f + " 前进 " + b + " 后退 · " + atk + " 爪击 · " + heavy + " 重击",
-        "    " + dn + " 防御/" + dn + "+" + atk + " 佯攻 · " + up + " 哈气/" + up + "+" + heavy +
-            " 撼地掌",
-        "    " + k(Action::DODGE) + " 闪避(前/后+方向) · " + k(Action::GUM) + " 口香糖 · " +
-            k(Action::DUEL) + " 决斗",
+        "    " + dn + " 防御/" + dn + "+" + atk + " 佯攻 · " + up + " 哈气/" + up + "+" + heavy + " 撼地掌",
+        "    " + k(Action::DODGE) + " 闪避(前/后+方向) · " + k(Action::GUM) + " 口香糖 · " + k(Action::DUEL) +
+            " 决斗",
     };
     hints.ultimateKey = k(Action::DUEL);
     hints.attackKey = k(Action::ATTACK);

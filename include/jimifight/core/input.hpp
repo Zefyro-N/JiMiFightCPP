@@ -8,7 +8,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include "actions.hpp"
+#include "jimifight/core/actions.hpp"
 
 namespace jimi {
 
@@ -31,8 +31,7 @@ public:
 
     const std::vector<int>& keysFor(Action action) const;
     int primaryKey(Action action) const; // 无绑定返回 -1
-    FrameInput map(const std::unordered_set<int>& heldKeys,
-                   const std::unordered_set<int>& pressedKeys,
+    FrameInput map(const std::unordered_set<int>& heldKeys, const std::unordered_set<int>& pressedKeys,
                    const std::unordered_set<int>& releasedKeys) const;
 };
 
@@ -49,8 +48,7 @@ class KeyboardInputSource : public InputSource {
 public:
     explicit KeyboardInputSource(ControlScheme scheme) : scheme_(std::move(scheme)) {}
 
-    FrameInput poll(const std::unordered_set<int>& heldKeys,
-                    const std::unordered_set<int>& pressedKeys,
+    FrameInput poll(const std::unordered_set<int>& heldKeys, const std::unordered_set<int>& pressedKeys,
                     const std::unordered_set<int>& releasedKeys) override;
 
 private:

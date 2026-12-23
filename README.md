@@ -137,7 +137,7 @@ powershell -ExecutionPolicy Bypass -File .\package.ps1
 
 ## 核心机制数值（当前首版）
 
-数值集中在 `src/config.hpp`（全局常量）与 `src/content.cpp`（招式表/角色/按键），与 Python 原版一致：
+数值集中在 `include/jimifight/config.hpp`（全局常量）与 `src/content.cpp`（招式表/角色/按键），与 Python 原版一致：
 
 | 项目 | 当前值 |
 |---|---|
@@ -155,52 +155,61 @@ powershell -ExecutionPolicy Bypass -File .\package.ps1
 
 | 模块 / 文件 | 主要类 / 职责 | 体现的 OOP 思想 |
 |---|---|---|
-| `src/core/actions.hpp`、`src/core/input.hpp` | `Action` 枚举、`ControlScheme`、`FrameInput`、`InputSource`/`KeyboardInputSource` | 封装、接口抽象、依赖倒置（未来 AI/回放实现 `InputSource` 即可） |
-| `src/core/geometry.hpp` | `IntRect` | 值对象、与渲染无关的几何类型 |
-| `src/core/events.hpp` | `GameEvent` 基类 + 14 类事件 | 观察者/事件总线式解耦（音效、特效、统计独立消费） |
-| `src/core/skills.hpp/.cpp` | `MoveData`、`Skill` 抽象基类、`MeleeSkill`、`GroundSlamSkill` | 继承、虚函数多态、模板方法（`onStart/onFrame/activeBox/onHit` 钩子） |
-| `src/core/states.hpp/.cpp` | `State` 抽象基类 + 11 个状态类（Neutral/Attack/Feint/Dodge/Hitstun/Escape/Break/Hiss/Gum/Ko/Duel） | **状态模式**：Fighter 委托给当前状态；无状态单例 |
-| `src/core/fighter.hpp/.cpp` | `Fighter`、`FighterSpec` | 单一职责、组合（状态/招式）、值对象配置 |
-| `src/core/match.hpp/.cpp` | `Match`、`FinalDuel`、`MatchStats` | 协调者/Facade、阶段状态机、发布-订阅（事件通道） |
-| `src/content.hpp/.cpp` | `makeP1Spec/makeP2Spec/makeP1Scheme/makeP2Scheme/newMatch` | 内容装配与数据驱动（加角色/改键位/改招式不动核心逻辑） |
-| `src/animations.hpp/.cpp` | `selectPose()` 纯函数 + 动画常量表 | 逻辑与渲染解耦、数据驱动、纯函数可测试 |
-| `src/audio.hpp/.cpp` | `AudioManager` | 资源管理（RAII）、事件→音效映射、BGM 场景切换与缺失回退 |
-| `src/flow.hpp/.cpp` | `Scene` 抽象基类、`TitleScene`/`SelectScene`/`BattleScene`/`ResultScene` | 多态场景状态机、开闭原则 |
-| `src/views/renderer.hpp/.cpp` | `Renderer`、`Fonts`、`Palette`、粒子/特效/HUD | 视图层只读模型；封装绘制细节；主题配色 |
-| `src/views/sprite_fighter.hpp/.cpp` | `SpriteFighterView` | 资源缓存、贴图翻转/闪白变换封装 |
-| `src/assets.cpp`、`src/winutil.cpp` | 素材路径/清单解析、IME/DPI/焦点适配 | 平台适配层隔离（非 Windows 编译为空操作） |
+| `include/jimifight/core/actions.hpp`、`input.hpp` | `Action` 枚举、`ControlScheme`、`FrameInput`、`InputSource`/`KeyboardInputSource` | 封装、接口抽象、依赖倒置（未来 AI/回放实现 `InputSource` 即可） |
+| `include/jimifight/core/geometry.hpp` | `IntRect` | 值对象、与渲染无关的几何类型 |
+| `include/jimifight/core/events.hpp` | `GameEvent` 基类 + 14 类事件 | 观察者/事件总线式解耦（音效、特效、统计独立消费） |
+| `include/jimifight/core/skills.hpp` + `src/core/skills.cpp` | `MoveData`、`Skill` 抽象基类、`MeleeSkill`、`GroundSlamSkill` | 继承、虚函数多态、模板方法（`onStart/onFrame/activeBox/onHit` 钩子） |
+| `include/jimifight/core/states.hpp` + `src/core/states.cpp` | `State` 抽象基类 + 11 个状态类（Neutral/Attack/Feint/Dodge/Hitstun/Escape/Break/Hiss/Gum/Ko/Duel） | **状态模式**：Fighter 委托给当前状态；无状态单例 |
+| `include/jimifight/core/fighter.hpp` + `src/core/fighter.cpp` | `Fighter`、`FighterSpec` | 单一职责、组合（状态/招式）、值对象配置 |
+| `include/jimifight/core/match.hpp` + `src/core/match.cpp` | `Match`、`FinalDuel`、`MatchStats` | 协调者/Facade、阶段状态机、发布-订阅（事件通道） |
+| `include/jimifight/content.hpp` + `src/content.cpp` | `makeP1Spec/makeP2Spec/makeP1Scheme/makeP2Scheme/newMatch` | 内容装配与数据驱动（加角色/改键位/改招式不动核心逻辑） |
+| `include/jimifight/animations.hpp` + `src/animations.cpp` | `selectPose()` 纯函数 + 动画常量表 | 逻辑与渲染解耦、数据驱动、纯函数可测试 |
+| `include/jimifight/audio/audio.hpp` + `src/audio/audio.cpp` | `AudioManager` | 资源管理（RAII）、事件→音效映射、BGM 场景切换与缺失回退 |
+| `include/jimifight/flow.hpp` + `src/flow.cpp` | `Scene` 抽象基类、`TitleScene`/`SelectScene`/`BattleScene`/`ResultScene` | 多态场景状态机、开闭原则 |
+| `include/jimifight/views/renderer.hpp` + `src/views/renderer.cpp` | `Renderer`、`Fonts`、`Palette`、粒子/特效/HUD | 视图层只读模型；封装绘制细节；主题配色 |
+| `include/jimifight/views/sprite_fighter.hpp` + `src/views/sprite_fighter.cpp` | `SpriteFighterView` | 资源缓存、贴图翻转/闪白变换封装 |
+| `src/assets.cpp`、`include/jimifight/platform/winutil.hpp` + `src/platform/winutil.cpp` | 素材路径/清单解析、IME/DPI/焦点适配 | 平台适配层隔离（非 Windows 编译为空操作） |
 
 **依赖方向**：`core` 不依赖 `views` / SFML 图形（仅使用 SFML 键码与音频类型）；`views` 只读 `core` 模型；
 `content` 负责装配技能/角色/键位；`flow` 连接场景与 `core`；`main.cpp` 是窗口/输入/音频/主循环外壳。
 
+**工程规范**：采用标准 `include/jimifight/`（公共头文件 + 模块子目录）与 `src/`（实现镜像）分离布局；
+头文件统一 `#include "jimifight/..."` 引用；已附 `.clang-format`（LLVM 基线、4 空格、列宽 110、include 分组排序）
+与 `.editorconfig`；详细分层与代码规范见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
 ```
 JiMiFightCPP/
-├── CMakeLists.txt / CMakePresets.json
+├── CMakeLists.txt / CMakePresets.json / package.ps1
 ├── assets/                     # 双猫精灵帧、背景、特效、肖像、头像、音频（OGG + duel_bgm.wav）
 ├── docs/
+│   ├── ARCHITECTURE.md         # 目录树、分层与依赖规则、OOP 设计、代码规范
 │   ├── 基米斗机制文档.md         # GDD v1.0 + 附录 A 键位修订
+│   ├── README-portable.txt     # 便携版运行说明模板
 │   └── screenshots/            # README 预览截图
+├── include/jimifight/          # 公共头文件（目录镜像 src/）
+│   ├── config.hpp / content.hpp / animations.hpp / assets.hpp / flow.hpp
+│   ├── core/                   # actions/geometry/input/events/effects/stats/skills/fighter/states/match
+│   ├── audio/audio.hpp
+│   ├── views/                  # theme/sprite_fighter/renderer
+│   └── platform/winutil.hpp
+├── src/                        # 实现（目录镜像 include/jimifight/）
+│   ├── main.cpp                # 窗口/主循环/输入收集/场景切换
+│   ├── animations.cpp / assets.cpp / content.cpp / flow.cpp
+│   ├── core/                   # fighter/input/match/skills/states/stats
+│   ├── audio/audio.cpp
+│   ├── views/                  # theme/sprite_fighter/renderer
+│   └── platform/winutil.cpp
+├── tests/                      # 按模块拆分的 C++ 单元测试（框架 + helpers + 5 个测试文件）
+├── tools/e2e_windows_input.ps1 # Windows 真实按键 E2E 回归脚本
 ├── third_party/SFML-2.6.1/     # 内置 SFML 依赖（zlib 许可，见其中 license.md）
-├── src/
-│   ├── config.hpp              # 全局数值常量
-│   ├── content.hpp/.cpp        # 招式表 / 角色 / 按键 / 对局工厂
-│   ├── animations.hpp/.cpp     # 动画表与选帧纯函数
-│   ├── assets.hpp/.cpp         # 素材路径解析与必需素材清单
-│   ├── audio.hpp/.cpp          # SFML 音效与 BGM 管理
-│   ├── flow.hpp/.cpp           # 场景状态机
-│   ├── winutil.hpp/.cpp        # Windows 输入法/DPI/置前
-│   ├── main.cpp                # 窗口/主循环/输入收集
-│   ├── core/                   # actions/input/events/effects/stats/skills/fighter/states/match
-│   └── views/                  # theme/sprite_fighter/renderer
-├── tests/
-│   └── test_core.cpp           # C++ 单元测试（118 项断言）
+├── .clang-format / .editorconfig / .gitignore / .gitattributes
 ├── LICENSE / AUTHORS
 └── README.md
 ```
 
 ## 测试与验证
 
-- C++ 单元测试 `jimi_tests`：**118 项断言全部通过**（输入映射/内容数值/移动与朝向/三种攻击/格挡破防/
+- C++ 单元测试 `jimi_tests`（`tests/test_*.cpp` 按模块拆分）：**118 项断言全部通过**（输入映射/内容数值/移动与朝向/三种攻击/格挡破防/
   闪避脱身/佯攻收益/哈气/口香糖/输入缓冲/命中取消/连击硬直/最终决斗流程/动画选帧/音频映射与 BGM 回退/素材清单）。
 - 素材自检：`JiMiFightCpp.exe --check-assets` → 必需图片 94 项缺失 0、音频文件 13 个。
 - Windows 真实按键 E2E 回归（`tools/e2e_windows_input.ps1` 同类脚本）：标题→选角→战斗→移动→爪击→重击→
@@ -208,11 +217,11 @@ JiMiFightCPP/
 
 ## 说明与扩展
 
-- 本项目与同作者 Python 版保持规则/数值一致；如果后续调整平衡数值，请同步修改 `src/config.hpp` 与
+- 本项目与同作者 Python 版保持规则/数值一致；如果后续调整平衡数值，请同步修改 `include/jimifight/config.hpp` 与
   `src/content.cpp`（Python 版对应 `jimifight/config.py`、`jimifight/content.py`）。
 - 更换角色素材：按 `assets/cats/<p1|p2>/<pose>.png` 命名放入即可，缺失帧自动回退到相近帧/`idle`；
   新增姿势可在 `src/animations.cpp` 表中配置。
-- 音频完全可选：缺少音频或无声卡时静默运行；文件名与事件映射见 `src/audio.cpp` 与
+- 音频完全可选：缺少音频或无声卡时静默运行；文件名与事件映射见 `src/audio/audio.cpp` 与
   `docs/基米斗机制文档.md`（或原 Python 项目 `docs/AUDIO_GUIDE.md`）。
 - 本地中文字体：Windows 使用系统微软雅黑/黑体回退；Linux/macOS 可放置 `assets/fonts/` 字体或设置
   `JIMIFIGHT_FONT` 环境变量。

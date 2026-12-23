@@ -1,27 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "fighter.hpp"
+#include "jimifight/core/fighter.hpp"
 
 #include <algorithm>
 #include <cmath>
 
-#include "events.hpp"
-#include "match.hpp"
-#include "skills.hpp"
-#include "states.hpp"
+#include "jimifight/core/events.hpp"
+#include "jimifight/core/match.hpp"
+#include "jimifight/core/skills.hpp"
+#include "jimifight/core/states.hpp"
 
 namespace jimi {
 
 Fighter::Fighter(FighterSpec spec, int side_, double x_, int facing_)
-    : name(std::move(spec.name)),
-      styleId(std::move(spec.styleId)),
-      side(side_),
-      maxHp(spec.maxHp),
-      attacks(std::move(spec.attacks)),
-      facing(facing_),
-      x(x_),
-      y(static_cast<double>(config::FLOOR_Y - config::FIGHTER_H)),
-      hp(spec.maxHp),
+    : name(std::move(spec.name)), styleId(std::move(spec.styleId)), side(side_), maxHp(spec.maxHp),
+      attacks(std::move(spec.attacks)), facing(facing_), x(x_),
+      y(static_cast<double>(config::FLOOR_Y - config::FIGHTER_H)), hp(spec.maxHp),
       energy(config::START_ENERGY) {
     rect.x = static_cast<int>(std::llround(x));
     rect.y = static_cast<int>(std::llround(y));
@@ -55,11 +49,10 @@ void Fighter::update(const FrameInput& inp, Match& match) {
         if (bufferTtl <= 0) inputBuffer.clear();
     }
     const std::string nameNow = stateName();
-    static const std::unordered_set<std::string> bufferStates = {
-        "attack", "hit", "feint", "dodge", "escape", "break", "hiss", "gum"};
+    static const std::unordered_set<std::string> bufferStates = {"attack", "hit",   "feint", "dodge",
+                                                                 "escape", "break", "hiss",  "gum"};
     if (bufferStates.count(nameNow)) {
-        bool escapingNow =
-            nameNow == "hit" && inp.isPressed(Action::DODGE) && canEscape();
+        bool escapingNow = nameNow == "hit" && inp.isPressed(Action::DODGE) && canEscape();
         if (!escapingNow) {
             std::string cmd = decodePress(inp);
             if (!cmd.empty()) {
@@ -120,8 +113,10 @@ void Fighter::shift(double dx) {
 void Fighter::faceOpponent(Match& match) {
     Fighter& otherF = match.other(*this);
     int dx = otherF.rect.centerX() - rect.centerX();
-    if (dx > 0) facing = 1;
-    else if (dx < 0) facing = -1;
+    if (dx > 0)
+        facing = 1;
+    else if (dx < 0)
+        facing = -1;
 }
 
 bool Fighter::canDodge() const {
@@ -237,8 +232,10 @@ void Fighter::clampX() {
 
 IntRect Fighter::boxRect(const HitBox& box) const {
     int bx = 0;
-    if (facing > 0) bx = rect.right() + box.dx;
-    else bx = rect.x - box.dx - box.w;
+    if (facing > 0)
+        bx = rect.right() + box.dx;
+    else
+        bx = rect.x - box.dx - box.w;
     return IntRect{bx, rect.y + box.dy, box.w, box.h};
 }
 

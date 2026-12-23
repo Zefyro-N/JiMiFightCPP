@@ -83,8 +83,8 @@ struct HitLanded : GameEvent {
     std::string skill;
     int combo;
     HitLanded(int a, int d, int dmg, bool blk, double x_, double y_, std::string sk = "", int c = 0)
-        : attackerSide(a), defenderSide(d), damage(dmg), blocked(blk), x(x_), y(y_),
-          skill(std::move(sk)), combo(c) {}
+        : attackerSide(a), defenderSide(d), damage(dmg), blocked(blk), x(x_), y(y_), skill(std::move(sk)),
+          combo(c) {}
 };
 
 struct KoOccurred : GameEvent {

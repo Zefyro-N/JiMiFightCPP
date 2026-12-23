@@ -17,7 +17,6 @@ struct PoseSelection {
 };
 
 // 数据驱动的动画选帧纯函数（对应 Python animations.select_pose）
-PoseSelection selectPose(const Fighter& fighter, int frame,
-                         const std::set<std::string>& available);
+PoseSelection selectPose(const Fighter& fighter, int frame, const std::set<std::string>& available);
 
 } // namespace jimi

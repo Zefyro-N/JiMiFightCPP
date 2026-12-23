@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "stats.hpp"
+#include "jimifight/core/stats.hpp"
 
 namespace jimi {
 

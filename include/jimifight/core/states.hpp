@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "input.hpp"
+#include "jimifight/core/input.hpp"
 
 namespace jimi {
 
@@ -14,10 +14,19 @@ class State {
 public:
     virtual ~State() = default;
     virtual const char* name() const = 0;
-    virtual void enter(Fighter& fighter, Match& match) { (void)fighter; (void)match; }
-    virtual void exit(Fighter& fighter, Match& match) { (void)fighter; (void)match; }
+    virtual void enter(Fighter& fighter, Match& match) {
+        (void)fighter;
+        (void)match;
+    }
+    virtual void exit(Fighter& fighter, Match& match) {
+        (void)fighter;
+        (void)match;
+    }
     virtual void update(Fighter& fighter, const FrameInput& inp, Match& match) = 0;
-    virtual bool isInvulnerable(const Fighter& fighter) const { (void)fighter; return false; }
+    virtual bool isInvulnerable(const Fighter& fighter) const {
+        (void)fighter;
+        return false;
+    }
 };
 
 class NeutralState : public State {

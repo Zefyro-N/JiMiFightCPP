@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "renderer.hpp"
+#include "jimifight/views/renderer.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -8,13 +8,13 @@
 #include <filesystem>
 #include <initializer_list>
 
-#include "../animations.hpp"
-#include "../assets.hpp"
-#include "../config.hpp"
-#include "../core/events.hpp"
-#include "../core/skills.hpp"
-#include "sprite_fighter.hpp"
-#include "theme.hpp"
+#include "jimifight/animations.hpp"
+#include "jimifight/assets.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/core/events.hpp"
+#include "jimifight/core/skills.hpp"
+#include "jimifight/views/sprite_fighter.hpp"
+#include "jimifight/views/theme.hpp"
 
 namespace jimi {
 
@@ -33,22 +33,22 @@ sf::Color rgba(sf::Color c, int alpha) {
 
 sf::Color lerpColor(sf::Color a, sf::Color b, double t) {
     t = std::clamp(t, 0.0, 1.0);
-    return sf::Color(
-        static_cast<sf::Uint8>(std::lround(a.r + (b.r - a.r) * t)),
-        static_cast<sf::Uint8>(std::lround(a.g + (b.g - a.g) * t)),
-        static_cast<sf::Uint8>(std::lround(a.b + (b.b - a.b) * t)),
-        static_cast<sf::Uint8>(std::lround(a.a + (b.a - a.a) * t)));
+    return sf::Color(static_cast<sf::Uint8>(std::lround(a.r + (b.r - a.r) * t)),
+                     static_cast<sf::Uint8>(std::lround(a.g + (b.g - a.g) * t)),
+                     static_cast<sf::Uint8>(std::lround(a.b + (b.b - a.b) * t)),
+                     static_cast<sf::Uint8>(std::lround(a.a + (b.a - a.a) * t)));
 }
 
-void drawEllipse(sf::RenderTarget& target, float cx, float cy, float rx, float ry,
-                 sf::Color fill, sf::Color outline = sf::Color::Transparent,
-                 float outlineThickness = 0.f) {
+void drawEllipse(sf::RenderTarget& target, float cx, float cy, float rx, float ry, sf::Color fill,
+                 sf::Color outline = sf::Color::Transparent, float outlineThickness = 0.f) {
     sf::CircleShape shape(1.f, 40);
     shape.setOrigin(1.f, 1.f);
     shape.setScale(rx, ry);
     shape.setPosition(cx, cy);
-    if (fill.a > 0) shape.setFillColor(fill);
-    else shape.setFillColor(sf::Color::Transparent);
+    if (fill.a > 0)
+        shape.setFillColor(fill);
+    else
+        shape.setFillColor(sf::Color::Transparent);
     if (outlineThickness > 0.f) {
         shape.setOutlineThickness(outlineThickness);
         shape.setOutlineColor(outline);
@@ -56,13 +56,14 @@ void drawEllipse(sf::RenderTarget& target, float cx, float cy, float rx, float r
     target.draw(shape);
 }
 
-void drawArcPolyline(sf::RenderTarget& target, float cx, float cy, float rx, float ry,
-                     sf::Color color, int segments = 36) {
+void drawArcPolyline(sf::RenderTarget& target, float cx, float cy, float rx, float ry, sf::Color color,
+                     int segments = 36) {
     sf::VertexArray va(sf::LinesStrip, segments + 1);
     for (int i = 0; i <= segments; ++i) {
         double t = M_PI * i / segments;
         va[i] = sf::Vertex(sf::Vector2f(cx + rx * static_cast<float>(std::cos(t)),
-                                        cy - ry * static_cast<float>(std::sin(t))), color);
+                                        cy - ry * static_cast<float>(std::sin(t))),
+                           color);
     }
     target.draw(va);
 }
@@ -182,14 +183,14 @@ const sf::Texture* Renderer::portrait(const std::string& style) {
 }
 
 void Renderer::veil(sf::RenderTarget& target, sf::Color color) {
-    sf::RectangleShape r(sf::Vector2f(static_cast<float>(config::SCREEN_W),
-                                      static_cast<float>(config::SCREEN_H)));
+    sf::RectangleShape r(
+        sf::Vector2f(static_cast<float>(config::SCREEN_W), static_cast<float>(config::SCREEN_H)));
     r.setFillColor(color);
     target.draw(r);
 }
 
-void Renderer::drawTextLeft(sf::RenderTarget& target, const std::string& text, unsigned size,
-                            float x, float y, sf::Color color, bool bold, bool shadow) {
+void Renderer::drawTextLeft(sf::RenderTarget& target, const std::string& text, unsigned size, float x,
+                            float y, sf::Color color, bool bold, bool shadow) {
     if (text.empty() || !fonts_.ok()) return;
     sf::Text t;
     t.setFont(fonts_.font(bold));
@@ -208,13 +209,13 @@ void Renderer::drawTextLeft(sf::RenderTarget& target, const std::string& text, u
     target.draw(t);
 }
 
-void Renderer::drawResultText(sf::RenderTarget& target, const std::string& text, unsigned size,
-                              float x, float y, sf::Color color, bool bold, bool shadow) {
+void Renderer::drawResultText(sf::RenderTarget& target, const std::string& text, unsigned size, float x,
+                              float y, sf::Color color, bool bold, bool shadow) {
     drawTextLeft(target, text, size, x, y, color, bold, shadow);
 }
 
-void Renderer::centeredText(sf::RenderTarget& target, const std::string& text, unsigned size,
-                            float y, sf::Color color, float centerX, bool bold, bool shadow) {
+void Renderer::centeredText(sf::RenderTarget& target, const std::string& text, unsigned size, float y,
+                            sf::Color color, float centerX, bool bold, bool shadow) {
     if (text.empty() || !fonts_.ok()) return;
     sf::Text t;
     t.setFont(fonts_.font(bold));
@@ -244,7 +245,8 @@ void Renderer::drawTitle(sf::RenderTarget& target, int frame) {
     veil(target, sf::Color(10, 18, 14, 110));
     centeredText(target, "基米斗", 76, 176, sf::Color(255, 246, 216), 640, true, true);
     centeredText(target, "KIMI CLASH", 34, 244, sf::Color(246, 236, 196), 640, true, false);
-    centeredText(target, "本地双人 · 横版 2D 轻竞技格斗", 17, 290, sf::Color(228, 236, 228), 640, false, false);
+    centeredText(target, "本地双人 · 横版 2D 轻竞技格斗", 17, 290, sf::Color(228, 236, 228), 640, false,
+                 false);
     const char* styles[2] = {"p1", "p2"};
     float centers[2] = {300.f, 980.f};
     for (int i = 0; i < 2; ++i) {
@@ -264,11 +266,13 @@ void Renderer::drawTitle(sf::RenderTarget& target, int frame) {
     if ((frame / 30) % 2 == 0) {
         centeredText(target, "按 攻击键 或 Enter 开始", 26, 600, sf::Color(255, 238, 170), 640, true, true);
     }
+    centeredText(
+        target,
+        "P1  D/A 移动 · J 爪击 · K 重击 · S 防御(S+J 佯攻) · W 哈气(W+K 撼地掌) · L 闪避 · U 口香糖 · I 决斗",
+        15, 652, sf::Color(216, 226, 220), 640, false, false);
     centeredText(target,
-                 "P1  D/A 移动 · J 爪击 · K 重击 · S 防御(S+J 佯攻) · W 哈气(W+K 撼地掌) · L 闪避 · U 口香糖 · I 决斗",
-                 15, 652, sf::Color(216, 226, 220), 640, false, false);
-    centeredText(target,
-                 "P2  ←/→ 移动 · 小1 爪击 · 小2 重击 · ↓ 防御(↓+小1 佯攻) · ↑ 哈气(↑+小2 撼地掌) · 小3 闪避 · 小4 口香糖 · 小5 决斗",
+                 "P2  ←/→ 移动 · 小1 爪击 · 小2 重击 · ↓ 防御(↓+小1 佯攻) · ↑ 哈气(↑+小2 撼地掌) · 小3 闪避 "
+                 "· 小4 口香糖 · 小5 决斗",
                  15, 678, sf::Color(216, 226, 220), 640, false, false);
     centeredText(target, "带方向闪避：前进+闪避=前冲接近 · 后退/无方向=后撤", 15, 702,
                  sf::Color(186, 200, 190), 640, false, false);
@@ -294,8 +298,7 @@ void Renderer::drawSelect(sf::RenderTarget& target, const std::array<bool, 3>& c
     for (int i = 0; i < 2; ++i) {
         const Card& c = cards[i];
         const Palette& pal = paletteFor(styles[i]);
-        drawRoundedRect(target, {c.x, c.y, c.w, c.h}, sf::Color(16, 22, 18, 175),
-                        rgba(pal.glow, 200), 3.f);
+        drawRoundedRect(target, {c.x, c.y, c.w, c.h}, sf::Color(16, 22, 18, 175), rgba(pal.glow, 200), 3.f);
         float cx = c.x + c.w / 2.f;
         centeredText(target, titles[i], 26, c.y + 34, sf::Color(250, 248, 238), cx, true, false);
         centeredText(target, subs[i], 15, c.y + 66, sf::Color(186, 196, 188), cx, false, false);
@@ -313,38 +316,47 @@ void Renderer::drawSelect(sf::RenderTarget& target, const std::array<bool, 3>& c
         if (confirmed[i + 1]) {
             centeredText(target, "已 确 认 ✓", 26, c.y + 424, sf::Color(150, 242, 164), cx, true, true);
         } else {
-            centeredText(target, "按 " + key + " 确认", 26, c.y + 424, sf::Color(255, 236, 170), cx, true, true);
+            centeredText(target, "按 " + key + " 确认", 26, c.y + 424, sf::Color(255, 236, 170), cx, true,
+                         true);
         }
     }
-    centeredText(target, "两位玩家各按一次攻击键确认  ·  Enter 直接开始", 17, 612,
-                 sf::Color(228, 236, 228), 640, false, false);
+    centeredText(target, "两位玩家各按一次攻击键确认  ·  Enter 直接开始", 17, 612, sf::Color(228, 236, 228),
+                 640, false, false);
 }
 
 void Renderer::drawResult(sf::RenderTarget& target, Match& match, bool focused) {
     drawBattle(target, match, false, focused);
     veil(target, sf::Color(8, 10, 16, 198));
     std::string text;
-    if (match.result == "draw") text = "平 局";
-    else if (match.result == "p1") text = match.p1.name + " 获胜！";
-    else text = match.p2.name + " 获胜！";
+    if (match.result == "draw")
+        text = "平 局";
+    else if (match.result == "p1")
+        text = match.p1.name + " 获胜！";
+    else
+        text = match.p2.name + " 获胜！";
     centeredText(target, text, 76, config::SCREEN_H / 2.f - 90, sf::Color(255, 238, 180), 640, true, true);
     std::string reason;
-    if (match.resultReason == "ko") reason = "击倒对手";
-    else if (match.resultReason == "time_up") reason = "时间到 · 比较剩余 HP";
-    else if (match.resultReason == "duel_ko") reason = "最终决斗 · 击倒对手";
-    else if (match.resultReason == "duel_time") reason = "最终决斗结束 · 按 HP → 有效点击结算";
+    if (match.resultReason == "ko")
+        reason = "击倒对手";
+    else if (match.resultReason == "time_up")
+        reason = "时间到 · 比较剩余 HP";
+    else if (match.resultReason == "duel_ko")
+        reason = "最终决斗 · 击倒对手";
+    else if (match.resultReason == "duel_time")
+        reason = "最终决斗结束 · 按 HP → 有效点击结算";
     centeredText(target, reason, 34, config::SCREEN_H / 2.f - 20, sf::Color(236, 236, 244), 640, true, true);
     if (match.duel) {
         char buf[200];
         int c1 = match.duel->clicks.count(1) ? match.duel->clicks.at(1) : 0;
         int c2 = match.duel->clicks.count(2) ? match.duel->clicks.at(2) : 0;
-        std::snprintf(buf, sizeof(buf), "决斗有效点击  P1 %d  :  %d P2    剩余 HP  %d : %d",
-                      c1, c2, match.p1.hp, match.p2.hp);
-        centeredText(target, buf, 17, config::SCREEN_H / 2.f + 24, sf::Color(206, 224, 236), 640, false, false);
+        std::snprintf(buf, sizeof(buf), "决斗有效点击  P1 %d  :  %d P2    剩余 HP  %d : %d", c1, c2,
+                      match.p1.hp, match.p2.hp);
+        centeredText(target, buf, 17, config::SCREEN_H / 2.f + 24, sf::Color(206, 224, 236), 640, false,
+                     false);
     }
     if ((match.frame / 30) % 2 == 0) {
-        centeredText(target, "按 Enter / 空格 再来一局    Esc 退出", 26,
-                     config::SCREEN_H / 2.f + 82, sf::Color(255, 236, 170), 640, true, true);
+        centeredText(target, "按 Enter / 空格 再来一局    Esc 退出", 26, config::SCREEN_H / 2.f + 82,
+                     sf::Color(255, 236, 170), 640, true, true);
     }
 }
 
@@ -393,8 +405,8 @@ void Renderer::drawSpriteOrFallback(sf::RenderTarget& target, const Fighter& f, 
         return;
     }
     const Palette& pal = paletteFor(f.styleId);
-    drawEllipse(target, static_cast<float>(f.rect.centerX()), static_cast<float>(f.rect.centerY()),
-                44, 52, pal.body, pal.outline, 3);
+    drawEllipse(target, static_cast<float>(f.rect.centerX()), static_cast<float>(f.rect.centerY()), 44, 52,
+                pal.body, pal.outline, 3);
     drawEllipse(target, static_cast<float>(f.rect.centerX() + f.facing * 22),
                 static_cast<float>(f.rect.y + 32), 26, 22, pal.body, pal.outline, 2);
 }
@@ -466,9 +478,9 @@ void Renderer::updateViewFx(const Match& match) {
         if (heat_ > 3 && match.frame % 2 == 0) spawnFurDuel(match, 1);
     }
 
-    for (auto& m : memes_) m.life -= 1;
-    memes_.erase(std::remove_if(memes_.begin(), memes_.end(),
-                                [](const Meme& m) { return m.life <= 0; }),
+    for (auto& m : memes_)
+        m.life -= 1;
+    memes_.erase(std::remove_if(memes_.begin(), memes_.end(), [](const Meme& m) { return m.life <= 0; }),
                  memes_.end());
 }
 
@@ -568,7 +580,8 @@ void Renderer::drawFur(sf::RenderTarget& target) {
                                    static_cast<float>(p.y - dy * 0.35 - dx * 0.35)),
                       rgba(p.color, 255), 2.f);
         sf::Color hi = lerpColor(p.color, sf::Color(255, 255, 255), 0.32);
-        drawThickLine(target, sf::Vector2f(static_cast<float>(p.x - dx * 0.8), static_cast<float>(p.y - dy * 0.8)),
+        drawThickLine(target,
+                      sf::Vector2f(static_cast<float>(p.x - dx * 0.8), static_cast<float>(p.y - dy * 0.8)),
                       sf::Vector2f(static_cast<float>(p.x + dx * 0.8), static_cast<float>(p.y + dy * 0.8)),
                       rgba(hi, 255), 1.f);
     }
@@ -595,8 +608,8 @@ void Renderer::drawDuelBackdrop(sf::RenderTarget& target, const Match& match) {
         int r = 120 + ((t * 4 + k * 70) % 220);
         int alpha = std::max(0, 120 - static_cast<int>(r * 0.45));
         if (alpha > 0) {
-            drawArcPolyline(target, cx, static_cast<float>(config::FLOOR_Y - 14),
-                            static_cast<float>(r), static_cast<float>(r) * 0.25f,
+            drawArcPolyline(target, cx, static_cast<float>(config::FLOOR_Y - 14), static_cast<float>(r),
+                            static_cast<float>(r) * 0.25f,
                             sf::Color(240, 226, 190, static_cast<sf::Uint8>(alpha)));
         }
     }
@@ -626,7 +639,8 @@ void Renderer::drawMemes(sf::RenderTarget& target) {
 }
 
 void Renderer::drawEffects(sf::RenderTarget& target, const Match& match) {
-    for (const auto& e : match.effects) drawEffect(target, e);
+    for (const auto& e : match.effects)
+        drawEffect(target, e);
 }
 
 void Renderer::drawEffect(sf::RenderTarget& target, const Effect& e) {
@@ -637,7 +651,8 @@ void Renderer::drawEffect(sf::RenderTarget& target, const Effect& e) {
     float y = static_cast<float>(e.y);
     if (e.kind == "spark") {
         float radius = static_cast<float>(e.radius * (0.45 + t * 0.8));
-        drawEllipse(target, x, y, radius, radius, sf::Color(255, 238, 190, static_cast<sf::Uint8>(215 * fade)));
+        drawEllipse(target, x, y, radius, radius,
+                    sf::Color(255, 238, 190, static_cast<sf::Uint8>(215 * fade)));
         for (int i = 0; i < 4; ++i) {
             double ang = M_PI / 4 + i * M_PI / 2;
             float inner = radius * 0.6f;
@@ -668,8 +683,8 @@ void Renderer::drawEffect(sf::RenderTarget& target, const Effect& e) {
             target.draw(s);
         } else {
             drawEllipse(target, x, y, static_cast<float>(e.radius * (0.35 + 0.9 * t)),
-                        24.f * static_cast<float>(0.5 + 0.9 * t),
-                        sf::Color::Transparent, sf::Color(244, 232, 192, static_cast<sf::Uint8>(230 * fade)), 4.f);
+                        24.f * static_cast<float>(0.5 + 0.9 * t), sf::Color::Transparent,
+                        sf::Color(244, 232, 192, static_cast<sf::Uint8>(230 * fade)), 4.f);
         }
     } else if (e.kind == "dust") {
         if (hasFx_[1]) {
@@ -742,13 +757,15 @@ void Renderer::drawDebugBoxes(sf::RenderTarget& target, const Match& match) {
     const Fighter* fs[2] = {&match.p1, &match.p2};
     for (const Fighter* f : fs) {
         sf::Color color = f->isInvulnerable() ? sf::Color(255, 224, 88) : sf::Color(96, 255, 128);
-        drawRoundedRect(target, {static_cast<float>(f->rect.x), static_cast<float>(f->rect.y),
-                                 static_cast<float>(f->rect.w), static_cast<float>(f->rect.h)},
+        drawRoundedRect(target,
+                        {static_cast<float>(f->rect.x), static_cast<float>(f->rect.y),
+                         static_cast<float>(f->rect.w), static_cast<float>(f->rect.h)},
                         sf::Color::Transparent, color, 2.f);
         auto box = f->rawActiveBox();
         if (box) {
-            drawRoundedRect(target, {static_cast<float>(box->x), static_cast<float>(box->y),
-                                     static_cast<float>(box->w), static_cast<float>(box->h)},
+            drawRoundedRect(target,
+                            {static_cast<float>(box->x), static_cast<float>(box->y),
+                             static_cast<float>(box->w), static_cast<float>(box->h)},
                             sf::Color::Transparent, sf::Color(255, 72, 72), 2.f);
         }
     }
@@ -763,8 +780,8 @@ void Renderer::drawHud(sf::RenderTarget& target, const Match& match) {
     drawHints(target);
 }
 
-void Renderer::drawPlayerPanel(sf::RenderTarget& target, const Match& match, const Fighter& f,
-                               bool left, const PlayerHints&) {
+void Renderer::drawPlayerPanel(sf::RenderTarget& target, const Match& match, const Fighter& f, bool left,
+                               const PlayerHints&) {
     (void)match;
     float barW = 470.f, barH = 22.f;
     float x = left ? 40.f : config::SCREEN_W - 40.f - barW;
@@ -872,8 +889,8 @@ void Renderer::drawCenterInfo(sf::RenderTarget& target, const Match& match) {
         std::snprintf(buf, sizeof(buf), "%d", secs);
         centeredText(target, buf, 46, 40, color, cx, true, true);
         centeredText(target, match.timeLeft <= 600 ? "最后 10 秒！" : "剩余时间", 15, 76,
-                     match.timeLeft <= 600 ? sf::Color(255, 206, 90) : sf::Color(196, 204, 212),
-                     cx, false, false);
+                     match.timeLeft <= 600 ? sf::Color(255, 206, 90) : sf::Color(196, 204, 212), cx, false,
+                     false);
         const Fighter* fs[2] = {&match.p1, &match.p2};
         for (int i = 0; i < 2; ++i) {
             if (match.canStartDuel(*fs[i]) && (match.frame / 15) % 2 == 0) {
@@ -890,8 +907,8 @@ void Renderer::drawCenterInfo(sf::RenderTarget& target, const Match& match) {
             lines.push_back(match.p1.name + " 连击 ×" + std::to_string(match.p2.comboHits));
         }
         for (size_t i = 0; i < lines.size(); ++i) {
-            centeredText(target, lines[i], 17, 124.f + static_cast<float>(i) * 22.f,
-                         sf::Color(255, 180, 96), cx, false, true);
+            centeredText(target, lines[i], 17, 124.f + static_cast<float>(i) * 22.f, sf::Color(255, 180, 96),
+                         cx, false, true);
         }
     } else {
         if (duel->stage == "scramble") {
@@ -926,9 +943,8 @@ void Renderer::drawHints(sf::RenderTarget& target) {
             t.setString(toSf(hints_[1].lines[i]));
             t.setCharacterSize(15);
             auto b = t.getLocalBounds();
-            drawTextLeft(target, hints_[1].lines[i], 15,
-                         config::SCREEN_W - 40.f - b.width, y + static_cast<float>(i) * 21.f,
-                         sf::Color(232, 238, 228), false, false);
+            drawTextLeft(target, hints_[1].lines[i], 15, config::SCREEN_W - 40.f - b.width,
+                         y + static_cast<float>(i) * 21.f, sf::Color(232, 238, 228), false, false);
         }
     }
     centeredText(target, "带方向闪避：前进+闪避=前冲接近 · 后退/无方向=后撤", 15, 652,
@@ -940,7 +956,8 @@ void Renderer::drawFocusBanner(sf::RenderTarget& target) {
     float w = 430.f;
     sf::FloatRect box(config::SCREEN_W / 2.f - w / 2.f, 150.f, w, 56.f);
     drawRoundedRect(target, box, sf::Color(14, 12, 28, 205), sf::Color(255, 220, 120, 190), 2.f);
-    centeredText(target, "窗口未激活：点击游戏画面后再按键", 26, 178.f, sf::Color(255, 232, 150), 640, true, false);
+    centeredText(target, "窗口未激活：点击游戏画面后再按键", 26, 178.f, sf::Color(255, 232, 150), 640, true,
+                 false);
 }
 
 } // namespace jimi

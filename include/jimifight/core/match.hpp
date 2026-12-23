@@ -8,12 +8,12 @@
 #include <string>
 #include <vector>
 
-#include "../config.hpp"
-#include "effects.hpp"
-#include "events.hpp"
-#include "fighter.hpp"
-#include "input.hpp"
-#include "stats.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/core/effects.hpp"
+#include "jimifight/core/events.hpp"
+#include "jimifight/core/fighter.hpp"
+#include "jimifight/core/input.hpp"
+#include "jimifight/core/stats.hpp"
 
 namespace jimi {
 
@@ -39,16 +39,14 @@ public:
     const Fighter& other(const Fighter& f) const;
 
     void emit(EventPtr ev) { events.push_back(std::move(ev)); }
-    void spawnEffect(const std::string& kind, double x, double y, int duration,
-                     double radius = 26.0, const std::string& style = "",
-                     const std::string& text = "");
+    void spawnEffect(const std::string& kind, double x, double y, int duration, double radius = 26.0,
+                     const std::string& style = "", const std::string& text = "");
     void triggerShake(int frames, double power);
 
     bool canStartDuel(const Fighter& fighter) const;
     void step(const FrameInput& inp1, const FrameInput& inp2);
-    void dealHit(Fighter& attacker, Fighter& defender, int damage, double knockback,
-                 int hitstun, int direction, int guardDrain = 0,
-                 double originX = 0.0, double originY = 0.0,
+    void dealHit(Fighter& attacker, Fighter& defender, int damage, double knockback, int hitstun,
+                 int direction, int guardDrain = 0, double originX = 0.0, double originY = 0.0,
                  const std::string& skill = "", bool hasOrigin = false);
 
     Fighter p1;

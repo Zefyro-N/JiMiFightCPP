@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "animations.hpp"
+#include "jimifight/animations.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <optional>
 #include <vector>
 
-#include "config.hpp"
-#include "core/fighter.hpp"
-#include "core/skills.hpp"
+#include "jimifight/config.hpp"
+#include "jimifight/core/fighter.hpp"
+#include "jimifight/core/skills.hpp"
 
 namespace jimi {
 
@@ -29,10 +29,10 @@ const std::vector<std::string> BREAK_CYCLE = {"break", "break_b"};
 const std::vector<std::string> ESCAPE_CYCLE = {"escape", "escape_b"};
 const std::vector<std::string> DODGE_CYCLE = {"dodge", "dodge_b"};
 const std::vector<std::string> DODGE_FALLBACK_CYCLE = {"escape", "escape_b"};
-const std::vector<std::string> DUEL_SCRAMBLE_CYCLE = {
-    "duel_a", "duel_b", "duel_b", "duel_a", "claw_follow", "duel_b", "hit_light_b"};
-const std::vector<std::string> DUEL_SCRAMBLE_FALLBACK = {
-    "claw", "feint", "claw_follow", "heavy_b", "hit_light_b"};
+const std::vector<std::string> DUEL_SCRAMBLE_CYCLE = {"duel_a",      "duel_b", "duel_b",     "duel_a",
+                                                      "claw_follow", "duel_b", "hit_light_b"};
+const std::vector<std::string> DUEL_SCRAMBLE_FALLBACK = {"claw", "feint", "claw_follow", "heavy_b",
+                                                         "hit_light_b"};
 
 constexpr int HISS_HOLD = 5;
 constexpr int GUM_HOLD = 7;
@@ -47,8 +47,7 @@ std::string pick(const std::set<std::string>& avail, std::initializer_list<const
     return "idle";
 }
 
-std::vector<std::string> seq(const std::set<std::string>& avail,
-                             const std::vector<std::string>& names) {
+std::vector<std::string> seq(const std::set<std::string>& avail, const std::vector<std::string>& names) {
     std::vector<std::string> out;
     for (const auto& n : names) {
         if (avail.count(n)) out.push_back(n);
@@ -108,8 +107,7 @@ int attackLunge(const std::string& key) {
 
 } // namespace
 
-PoseSelection selectPose(const Fighter& fighter, int frame,
-                         const std::set<std::string>& avail) {
+PoseSelection selectPose(const Fighter& fighter, int frame, const std::set<std::string>& avail) {
     const std::string st = fighter.stateName();
     int af = fighter.animFrame;
     int facing = fighter.facing;
@@ -156,19 +154,21 @@ PoseSelection selectPose(const Fighter& fighter, int frame,
             return {tri.windup, dx, dy};
         }
         if (sf < activeEnd) {
-            double p = std::min(1.0, std::max(0.0, (sf - startup) / static_cast<double>(std::max(1, data.active))));
+            double p =
+                std::min(1.0, std::max(0.0, (sf - startup) / static_cast<double>(std::max(1, data.active))));
             dx = facing * static_cast<int>(std::llround(lunge * (0.55 + 0.45 * std::sin(p * M_PI))));
             return {tri.strike, dx, 0};
         }
-        double p = std::min(1.0, std::max(0.0, (sf - activeEnd) / static_cast<double>(std::max(1, total - activeEnd))));
+        double p = std::min(
+            1.0, std::max(0.0, (sf - activeEnd) / static_cast<double>(std::max(1, total - activeEnd))));
         dx = facing * static_cast<int>(std::llround(lunge * 0.45 * std::pow(1.0 - p, 2)));
         return {tri.follow, dx, 0};
     }
 
     // ── 佯攻 / 哈气 / 口香糖 ──
     if (st == "feint") {
-        std::string pose = fighter.feintRecovering ? pick(avail, {"feint_b", "feint"})
-                                                   : pick(avail, {"feint"});
+        std::string pose =
+            fighter.feintRecovering ? pick(avail, {"feint_b", "feint"}) : pick(avail, {"feint"});
         dy = static_cast<int>(std::llround(std::sin(fighter.stateFrame * 1.1) * 1.2));
         return {pose, 0, dy};
     }
@@ -224,14 +224,13 @@ PoseSelection selectPose(const Fighter& fighter, int frame,
                 return {pick(avail, {"victory", "victory_b", "idle"}), 0,
                         -static_cast<int>(std::llround(std::abs(std::sin(frame * 0.35)) * 7))};
             }
-            return {pick(avail, {overridePose.c_str(), "hit_heavy_b", "hit_heavy", "idle"}),
-                    -facing * 6, 0};
+            return {pick(avail, {overridePose.c_str(), "hit_heavy_b", "hit_heavy", "idle"}), -facing * 6, 0};
         }
         int t = fighter.stateFrame;
         if (t < config::DUEL_APPROACH_FRAMES) {
             double p = t / static_cast<double>(std::max(1, config::DUEL_APPROACH_FRAMES));
-            std::string pose = p < 0.32 ? pick(avail, {"claw_windup", "idle"})
-                                        : pick(avail, {"claw", "heavy_b", "idle"});
+            std::string pose =
+                p < 0.32 ? pick(avail, {"claw_windup", "idle"}) : pick(avail, {"claw", "heavy_b", "idle"});
             return {pose, facing * static_cast<int>(std::llround(4 + 7 * p)), 0};
         }
         if (t < config::DUEL_APPROACH_FRAMES + config::DUEL_SCRAMBLE_FRAMES) {
@@ -243,7 +242,8 @@ PoseSelection selectPose(const Fighter& fighter, int frame,
             return {pose, dx, dy};
         }
         int elapsed = t - config::DUEL_APPROACH_FRAMES - config::DUEL_SCRAMBLE_FRAMES;
-        double p = std::min(1.0, std::max(0.0, elapsed / static_cast<double>(std::max(1, config::DUEL_FINISH_FRAMES))));
+        double p = std::min(
+            1.0, std::max(0.0, elapsed / static_cast<double>(std::max(1, config::DUEL_FINISH_FRAMES))));
         return {pick(avail, {"hit_heavy_b", "hit_heavy", "idle"}),
                 -facing * static_cast<int>(std::llround(6 * (1.0 - p))), 0};
     }

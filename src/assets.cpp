@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Zefyro-N
 // SPDX-License-Identifier: MIT
-#include "assets.hpp"
+#include "jimifight/assets.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -79,25 +79,28 @@ std::filesystem::path assetsDir() {
 std::filesystem::path assetPath(const std::string& rel) {
     fs::path p = rel;
     fs::path out = assetsDir();
-    for (const auto& part : p) out /= part;
+    for (const auto& part : p)
+        out /= part;
     return out;
 }
 
 std::vector<std::string> requiredFiles() {
     static const std::vector<std::string> poses = {
-        "idle", "walk_a", "walk_b", "claw", "heavy", "slam", "guard", "feint",
-        "hiss", "gum", "hit_light", "hit_heavy", "break", "escape", "puffed",
-        "dizzy", "victory", "defeat"};
+        "idle", "walk_a",    "walk_b",    "claw",  "heavy",  "slam",   "guard", "feint",   "hiss",
+        "gum",  "hit_light", "hit_heavy", "break", "escape", "puffed", "dizzy", "victory", "defeat"};
     static const std::vector<std::string> anims = {
-        "idle_b", "idle_c", "walk_a_mid", "walk_b_mid", "claw_windup", "claw_follow",
-        "heavy_follow", "slam_windup", "slam_follow", "hit_light_b", "hit_heavy_b",
-        "guard_b", "feint_b", "hiss_b", "gum_b", "break_b", "dizzy_b", "dizzy_c",
-        "victory_b", "escape_b"};
+        "idle_b",      "idle_c",       "walk_a_mid",  "walk_b_mid",  "claw_windup",
+        "claw_follow", "heavy_follow", "slam_windup", "slam_follow", "hit_light_b",
+        "hit_heavy_b", "guard_b",      "feint_b",     "hiss_b",      "gum_b",
+        "break_b",     "dizzy_b",      "dizzy_c",     "victory_b",   "escape_b"};
     std::vector<std::string> files;
     auto addCat = [&](const std::string& style, const std::vector<std::string>& extra) {
-        for (const auto& p : poses) files.push_back("cats/" + style + "/" + p + ".png");
-        for (const auto& p : anims) files.push_back("cats/" + style + "/" + p + ".png");
-        for (const auto& p : extra) files.push_back("cats/" + style + "/" + p + ".png");
+        for (const auto& p : poses)
+            files.push_back("cats/" + style + "/" + p + ".png");
+        for (const auto& p : anims)
+            files.push_back("cats/" + style + "/" + p + ".png");
+        for (const auto& p : extra)
+            files.push_back("cats/" + style + "/" + p + ".png");
     };
     addCat("p1", {"dodge", "dodge_b", "heavy_b", "duel_a", "duel_b"});
     addCat("p2", {"heavy_windup", "duel_a", "duel_b"});

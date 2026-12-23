@@ -10,9 +10,9 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../content.hpp"
-#include "../core/effects.hpp"
-#include "../core/match.hpp"
+#include "jimifight/content.hpp"
+#include "jimifight/core/effects.hpp"
+#include "jimifight/core/match.hpp"
 
 namespace jimi {
 
@@ -40,8 +40,7 @@ public:
 
     void drawTitle(sf::RenderTarget& target, int frame);
     void drawSelect(sf::RenderTarget& target, const std::array<bool, 3>& confirmed, int frame);
-    void drawBattle(sf::RenderTarget& target, Match& match, bool showHitboxes = false,
-                    bool focused = true);
+    void drawBattle(sf::RenderTarget& target, Match& match, bool showHitboxes = false, bool focused = true);
     void drawResult(sf::RenderTarget& target, Match& match, bool focused = true);
 
 private:
@@ -71,21 +70,20 @@ private:
     void drawDuelBackdrop(sf::RenderTarget& target, const Match& match);
     void drawDebugBoxes(sf::RenderTarget& target, const Match& match);
     void drawHud(sf::RenderTarget& target, const Match& match);
-    void drawPlayerPanel(sf::RenderTarget& target, const Match& match, const Fighter& f,
-                         bool left, const PlayerHints& hint);
+    void drawPlayerPanel(sf::RenderTarget& target, const Match& match, const Fighter& f, bool left,
+                         const PlayerHints& hint);
     void drawCenterInfo(sf::RenderTarget& target, const Match& match);
     void drawHints(sf::RenderTarget& target);
     void drawFocusBanner(sf::RenderTarget& target);
     void drawSpriteOrFallback(sf::RenderTarget& target, const Fighter& f, int frame);
 
     void veil(sf::RenderTarget& target, sf::Color color);
-    void centeredText(sf::RenderTarget& target, const std::string& text, unsigned size,
-                      float y, sf::Color color, float centerX = 640.f, bool bold = true,
-                      bool shadow = false);
-    void drawTextLeft(sf::RenderTarget& target, const std::string& text, unsigned size,
-                      float x, float y, sf::Color color, bool bold = false, bool shadow = false);
-    void drawResultText(sf::RenderTarget& target, const std::string& text, unsigned size,
-                        float x, float y, sf::Color color, bool bold, bool shadow);
+    void centeredText(sf::RenderTarget& target, const std::string& text, unsigned size, float y,
+                      sf::Color color, float centerX = 640.f, bool bold = true, bool shadow = false);
+    void drawTextLeft(sf::RenderTarget& target, const std::string& text, unsigned size, float x, float y,
+                      sf::Color color, bool bold = false, bool shadow = false);
+    void drawResultText(sf::RenderTarget& target, const std::string& text, unsigned size, float x, float y,
+                        sf::Color color, bool bold, bool shadow);
     bool loadTexture(sf::Texture& tex, const std::string& rel);
     const sf::Texture* portrait(const std::string& style);
 
